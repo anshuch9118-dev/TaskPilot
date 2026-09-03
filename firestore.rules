@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helpers
+    function isValidUserProfile(data) {
+      return data.uid is string 
+          && data.uid.size() <= 128
+          && data.email is string
+          && data.email.size() <= 256
+          && data.displayName is string
+          && data.displayName.size() <= 256
+          && data.xp is int
+          && data.xp >= 0
+          && data.level is int
+          && data.level >= 1
+          && data.streak is int
+          && data.streak >= 0;
+    }
+
+    function isValidTask(data) {
+      return data.id is string
+          && data.id.size() <= 128
+          && data.userId is string
+          && data.userId.size() <= 128
+          && data.name is string
+          && data.name.size() <= 500
+          && data.deadline is string
+          && data.priority in ['high', 'medium', 'low']
+          && data.status in ['todo', 'in_progress', 'completed', 'skipped'];
+    }
+
+    function isValidPlanner(data) {
+      return data.date is string
+          && data.items is list
+          && data.items.size() <= 100;
+    }
+
+    function isValidStudy(data) {
+      return data.id is string
+          && data.fileName is string
+          && data.summary is string;
+    }
+
+    function isValidChat(data) {
+      return data.id is string
+          && data.role in ['user', 'model']
+          && data.text is string;
+    }
+
+    // Collection match blocks
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidUserProfile(incoming()) 
+                     && incoming().uid == existing().uid
+                     && incoming().email == existing().email;
+      allow delete: if false; // Profiles are immortal
+
+      // Subcollections
+
+      // Tasks
+      match /tasks/{taskId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming())
+                       && incoming().userId == userId;
+        allow update: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming())
+                       && incoming().id == existing().id
+                       && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      // Planners
+      match /planners/{plannerId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(plannerId) && isValidPlanner(incoming());
+        allow update: if isOwner(userId) && isValidId(plannerId) && isValidPlanner(incoming());
+        allow delete: if isOwner(userId) && isValidId(plannerId);
+      }
+
+      // Study materials
+      match /studies/{studyId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(studyId) && isValidStudy(incoming());
+        allow update: if isOwner(userId) && isValidId(studyId) && isValidStudy(incoming());
+        allow delete: if isOwner(userId) && isValidId(studyId);
+      }
+
+      // Chats
+      match /chats/{chatId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(chatId) && isValidChat(incoming());
+        allow update: if isOwner(userId) && isValidId(chatId) && isValidChat(incoming());
+        allow delete: if isOwner(userId) && isValidId(chatId);
+      }
+    }
+  }
+}

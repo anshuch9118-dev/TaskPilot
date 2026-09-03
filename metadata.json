@@ -1,0 +1,6 @@
+{
+  "name": "TaskPilot",
+  "description": "An AI-powered productivity companion that helps users complete tasks before deadlines instead of simply reminding them. Powered by Google Gemini AI, it intelligently plans schedules, prioritizes work, breaks down complex tasks, and adapts plans in real time to keep users productive and organized.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

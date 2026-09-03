@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with goals, settings, energy levels, XP, and levels.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "goals": { "type": "array" },
+        "workingHoursStart": { "type": "string" },
+        "workingHoursEnd": { "type": "string" },
+        "energyPreference": { "type": "string" },
+        "focusDuration": { "type": "number" },
+        "coachingStyle": { "type": "string" },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "streak": { "type": "number" },
+        "lastActiveDate": { "type": "string" },
+        "achievements": { "type": "array" }
+      },
+      "required": ["uid", "email", "displayName", "xp", "level", "streak"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Task object with metadata, deadline risk, subtasks, and scheduling suggestions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "deadline": { "type": "string" },
+        "priority": { "type": "string" },
+        "estimatedDuration": { "type": "number" },
+        "category": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "focusLevel": { "type": "string" },
+        "subtasks": { "type": "array" },
+        "status": { "type": "string" },
+        "executionOrder": { "type": "number" },
+        "scheduledTime": { "type": "string" },
+        "completedAt": { "type": "string" },
+        "postponeCount": { "type": "number" },
+        "riskScore": { "type": "number" },
+        "riskReason": { "type": "string" },
+        "burnoutRisk": { "type": "string" },
+        "bestTimeToWork": { "type": "string" }
+      },
+      "required": ["id", "userId", "name", "deadline", "priority", "status"]
+    },
+    "DailyPlanner": {
+      "title": "DailyPlanner",
+      "description": "Intelligent schedule of items for focus, breaks, and daily life.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "items": { "type": "array" },
+        "regeneratedAt": { "type": "string" }
+      },
+      "required": ["date", "items", "regeneratedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Syllabus, notes, generated flashcards, quizzes, and revision study plan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileSize": { "type": "string" },
+        "fileType": { "type": "string" },
+        "uploadedAt": { "type": "string" },
+        "summary": { "type": "string" },
+        "notes": { "type": "array" },
+        "flashcards": { "type": "array" },
+        "quizzes": { "type": "array" },
+        "plan": { "type": "object" }
+      },
+      "required": ["id", "fileName", "summary"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Chat assistant conversational exchanges.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "role": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "role", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Primary user profile, level details, goals, preferences."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Deadlines, priority queues, parsed status, and risks."
+    },
+    "/users/{userId}/planners/{plannerId}": {
+      "schema": "DailyPlanner",
+      "description": "Generated study schedules and focus blocks."
+    },
+    "/users/{userId}/studies/{studyId}": {
+      "schema": "StudyMaterial",
+      "description": "Parsed lecture slides, text summarizations, flashcard sessions."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": "ChatMessage",
+      "description": "Saved contextual coaching dialogues."
+    }
+  }
+}
